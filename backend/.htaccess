@@ -1,0 +1,9 @@
+# Ensure Authorization header is passed to PHP
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:Authorization} ^(.*)
+    RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
+</IfModule>
+
+# Alternate way for some Apache versions
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1

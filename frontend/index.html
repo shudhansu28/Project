@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Modern e-commerce store with the latest products and best deals">
+    <title>E-Commerce Store - Shop the Latest Products</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <p>🎉 Free shipping on orders over NPR 5,000 | Use code: SAVE10 for 10% off</p>
+            </div>
+        </div>
+
+        <div class="header-main">
+            <div class="container header-container">
+                <a href="index.html" class="logo">ShopHub</a>
+
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search for products..." id="searchInput">
+                    <button class="search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+                <div class="header-actions">
+                    <button class="icon-btn" id="wishlistBtn" title="Wishlist">
+                        <i class="far fa-heart"></i>
+                        <span class="cart-badge" id="wishlistCount">0</span>
+                    </button>
+
+                    <button class="icon-btn" id="cartBtn" title="Shopping Cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cartCount">0</span>
+                    </button>
+
+                    <button class="icon-btn" id="userBtn" title="Account">
+                        <i class="far fa-user"></i>
+                    </button>
+
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <div class="container nav-container">
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="index.html" class="nav-link active">Home</a></li>
+                    <li><a href="products.html" class="nav-link">All Products</a></li>
+                    <li><a href="about-us.html" class="nav-link">About Us</a></li>
+                    <li><a href="contact.html" class="nav-link">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content fade-in">
+                <div class="hero-text">
+                    <h1>Discover Amazing <span class="text-gradient">Products</span></h1>
+                    <p>Shop the latest trends with unbeatable prices. Free shipping on orders over NPR 5,000.</p>
+                    <div class="hero-buttons">
+                        <a href="products.html" class="btn btn-primary btn-lg">
+                            <i class="fas fa-shopping-bag"></i>
+                            Shop Now
+                        </a>
+                        <a href="products.html?featured=true" class="btn btn-outline btn-lg">
+                            <i class="fas fa-fire"></i>
+                            View Deals
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-image" id="hero-image">
+                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80"
+                        alt="ShopHub Hero">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section class="section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Shop by Category</h2>
+                <p>Browse our wide range of product categories</p>
+            </div>
+
+            <div class="grid grid-4" id="categoriesGrid">
+                <!-- Categories will be loaded here -->
+                <div class="card text-center" style="padding: 2rem;">
+                    <div class="skeleton skeleton-image"
+                        style="height: 80px; width: 80px; margin: 0 auto 1rem; border-radius: 50%;"></div>
+                    <div class="skeleton skeleton-text" style="width: 60%; margin: 0 auto;"></div>
+                </div>
+                <div class="card text-center" style="padding: 2rem;">
+                    <div class="skeleton skeleton-image"
+                        style="height: 80px; width: 80px; margin: 0 auto 1rem; border-radius: 50%;"></div>
+                    <div class="skeleton skeleton-text" style="width: 60%; margin: 0 auto;"></div>
+                </div>
+                <div class="card text-center" style="padding: 2rem;">
+                    <div class="skeleton skeleton-image"
+                        style="height: 80px; width: 80px; margin: 0 auto 1rem; border-radius: 50%;"></div>
+                    <div class="skeleton skeleton-text" style="width: 60%; margin: 0 auto;"></div>
+                </div>
+                <div class="card text-center" style="padding: 2rem;">
+                    <div class="skeleton skeleton-image"
+                        style="height: 80px; width: 80px; margin: 0 auto 1rem; border-radius: 50%;"></div>
+                    <div class="skeleton skeleton-text" style="width: 60%; margin: 0 auto;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products Section -->
+    <section class="section" style="background: var(--bg-secondary);">
+        <div class="container">
+            <div class="section-title">
+                <h2>Featured Products</h2>
+                <p>Check out our handpicked selection of amazing products</p>
+            </div>
+
+            <div class="grid grid-4" id="featuredProducts">
+                <!-- Products will be loaded here -->
+                <div class="product-card">
+                    <div class="product-image">
+                        <div class="skeleton skeleton-image"></div>
+                    </div>
+                    <div class="product-info">
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-title"></div>
+                        <div class="skeleton skeleton-text" style="width: 40%;"></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">
+                        <div class="skeleton skeleton-image"></div>
+                    </div>
+                    <div class="product-info">
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-title"></div>
+                        <div class="skeleton skeleton-text" style="width: 40%;"></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">
+                        <div class="skeleton skeleton-image"></div>
+                    </div>
+                    <div class="product-info">
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-title"></div>
+                        <div class="skeleton skeleton-text" style="width: 40%;"></div>
+                    </div>
+                </div>
+                <div class="product-card">
+                    <div class="product-image">
+                        <div class="skeleton skeleton-image"></div>
+                    </div>
+                    <div class="product-info">
+                        <div class="skeleton skeleton-text"></div>
+                        <div class="skeleton skeleton-title"></div>
+                        <div class="skeleton skeleton-text" style="width: 40%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-xl">
+                <a href="products.html" class="btn btn-primary btn-lg">View All Products</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="section">
+        <div class="container">
+            <div class="grid grid-4">
+                <div class="card text-center">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">
+                        <i class="fas fa-shipping-fast" style="color: var(--primary);"></i>
+                    </div>
+                    <h3>Free Shipping</h3>
+                    <p>On orders over NPR 5,000</p>
+                </div>
+
+                <div class="card text-center">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">
+                        <i class="fas fa-shield-alt" style="color: var(--accent);"></i>
+                    </div>
+                    <h3>Secure Payment</h3>
+                    <p>100% secure transactions</p>
+                </div>
+
+                <div class="card text-center">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">
+                        <i class="fas fa-undo" style="color: var(--secondary);"></i>
+                    </div>
+                    <h3>Easy Returns</h3>
+                    <p>7-day return policy</p>
+                </div>
+
+                <div class="card text-center">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">
+                        <i class="fas fa-headset" style="color: var(--warning);"></i>
+                    </div>
+                    <h3>24/7 Support</h3>
+                    <p>Dedicated customer service</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="text-gradient">ShopHub</h3>
+                    <p>Your one-stop shop for all your needs. Quality products at unbeatable prices.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="products.html">All Products</a></li>
+                        <li><a href="products.html?featured=true">Deals</a></li>
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Best Sellers</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Customer Service</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Shipping Info</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>My Account</h3>
+                    <ul class="footer-links">
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="register.html">Register</a></li>
+                        <li><a href="dashboard.html">My Orders</a></li>
+                        <li><a href="cart.html">Shopping Cart</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 ShopHub. All rights reserved. Built with ❤️ in Nepal</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/home.js"></script>
+</body>
+
+</html>

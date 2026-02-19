@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - ShopHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+
+    <style>
+        .admin-page {
+            padding: var(--spacing-xl) 0;
+            min-height: 80vh;
+        }
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: var(--spacing-xl);
+            align-items: start;
+        }
+
+        @media (max-width: 992px) {
+            .admin-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .admin-sidebar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md);
+            position: sticky;
+            top: calc(var(--spacing-lg) + 80px);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: 0.875rem 1.25rem;
+            border-radius: var(--radius-md);
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: all var(--transition-base);
+            font-weight: 500;
+        }
+
+        .sidebar-link:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .sidebar-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .sidebar-link i {
+            width: 1.25rem;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .admin-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xl);
+        }
+
+        .admin-section {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            opacity: 0.2;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .admin-table th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .admin-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .admin-table tr:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+        }
+
+        .status-paid {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .status-failed {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .role-badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .role-admin {
+            background: var(--primary);
+            color: white;
+        }
+
+        .role-user {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .search-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+            gap: var(--spacing-md);
+        }
+
+        .admin-search {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .admin-search input {
+            width: 100%;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+        }
+
+        .admin-search i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-main">
+            <div class="container header-container">
+                <a href="index.html" class="logo">ShopHub Admin</a>
+
+                <div class="header-actions">
+                    <button class="icon-btn" onclick="window.location.href='dashboard.html'" title="User Dashboard">
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                    <button class="icon-btn" id="logoutBtn" title="Logout">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Admin Page -->
+    <section class="admin-page">
+        <div class="container">
+            <div class="admin-layout">
+                <!-- Sidebar -->
+                <aside class="admin-sidebar">
+                    <ul class="sidebar-menu">
+                        <li><a href="#overview" class="sidebar-link active" data-section="overview"><i
+                                    class="fas fa-chart-line"></i> Overview</a></li>
+                        <li><a href="#orders" class="sidebar-link" data-section="orders"><i
+                                    class="fas fa-shopping-bag"></i> Orders</a></li>
+                        <li><a href="#users" class="sidebar-link" data-section="users"><i class="fas fa-users"></i>
+                                Users</a></li>
+                        <li><a href="#products" class="sidebar-link" data-section="products"><i class="fas fa-box"></i>
+                                Products</a></li>
+                        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 0.5rem 0;">
+                        <li><a href="index.html" class="sidebar-link"><i class="fas fa-external-link-alt"></i> View
+                                Site</a></li>
+                    </ul>
+                </aside>
+
+                <!-- Content -->
+                <main class="admin-content">
+
+                    <!-- Overview Section -->
+                    <div id="overview" class="admin-section active">
+                        <h2 class="mb-lg">Dashboard Overview</h2>
+                        <div class="stats-grid" id="statsGrid">
+                            <div class="stat-card">
+                                <i class="fas fa-dollar-sign stat-icon"></i>
+                                <div class="stat-value" id="statSales">NPR 0</div>
+                                <div class="stat-label">Total Sales</div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-shopping-cart stat-icon"></i>
+                                <div class="stat-value" id="statOrders">0</div>
+                                <div class="stat-label">Total Orders</div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-users stat-icon"></i>
+                                <div class="stat-value" id="statUsers">0</div>
+                                <div class="stat-label">Total Users</div>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-box stat-icon"></i>
+                                <div class="stat-value" id="statProducts">0</div>
+                                <div class="stat-label">Total Products</div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 class="mb-md">Recent Orders</h3>
+                            <div class="table-container">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Order ID</th>
+                                            <th>Customer</th>
+                                            <th>Date</th>
+                                            <th>Total</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentOrdersTable">
+                                        <tr>
+                                            <td colspan="6" class="text-center py-lg">Loading recent orders...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Orders Section -->
+                    <div id="orders" class="admin-section">
+                        <div class="flex-between mb-lg">
+                            <h2>Order Management</h2>
+                        </div>
+                        <div class="card">
+                            <div class="search-actions">
+                                <div class="admin-search">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" placeholder="Search orders..." id="orderSearch">
+                                </div>
+                            </div>
+                            <div class="table-container">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Order #</th>
+                                            <th>Customer</th>
+                                            <th>Date</th>
+                                            <th>Total</th>
+                                            <th>Status</th>
+                                            <th>Payment</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="allOrdersTable">
+                                        <tr>
+                                            <td colspan="7" class="text-center py-lg">Loading orders...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Users Section -->
+                    <div id="users" class="admin-section">
+                        <div class="flex-between mb-lg">
+                            <h2>User Management</h2>
+                        </div>
+                        <div class="card">
+                            <div class="search-actions">
+                                <div class="admin-search">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" placeholder="Search users..." id="userSearch">
+                                </div>
+                            </div>
+                            <div class="table-container">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Joined</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTable">
+                                        <tr>
+                                            <td colspan="7" class="text-center py-lg">Loading users...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Products Section -->
+                    <div id="products" class="admin-section">
+                        <div class="flex-between mb-lg">
+                            <h2>Product Management</h2>
+                            <button class="btn btn-primary btn-sm" id="addProductBtn"><i class="fas fa-plus"></i> Add
+                                Product</button>
+                        </div>
+                        <div class="card">
+                            <div class="search-actions">
+                                <div class="admin-search">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" placeholder="Search products..." id="productSearch">
+                                </div>
+                            </div>
+                            <div class="table-container">
+                                <table class="admin-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Image</th>
+                                            <th>Name</th>
+                                            <th>Category</th>
+                                            <th>Price</th>
+                                            <th>Stock</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminProductsTable">
+                                        <tr>
+                                            <td colspan="8" class="text-center py-lg">Loading products...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </main>
+            </div>
+        </div>
+    </section>
+
+    <!-- Add Product Modal -->
+    <div class="modal-overlay" id="addProductModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Product</h3>
+                <button class="modal-close" id="closeProductModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addProductForm">
+                    <div class="form-group">
+                        <label class="label">Product Name</label>
+                        <input type="text" class="input" id="prodName" required placeholder="Enter product name">
+                    </div>
+                    <div class="grid grid-2 gap-md">
+                        <div class="form-group">
+                            <label class="label">Category</label>
+                            <select class="input" id="prodCategory" required>
+                                <option value="">Select Category</option>
+                                <!-- Categories will be loaded here -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="label">Price (NPR)</label>
+                            <input type="number" class="input" id="prodPrice" required min="0" step="0.01">
+                        </div>
+                    </div>
+                    <div class="grid grid-2 gap-md">
+                        <div class="form-group">
+                            <label class="label">Stock Quantity</label>
+                            <input type="number" class="input" id="prodStock" required min="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="label">Image URL</label>
+                            <input type="text" class="input" id="prodImage" placeholder="https://example.com/image.jpg">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="label">Short Description</label>
+                        <textarea class="input" id="prodShortDesc" rows="2" placeholder="Brief summary..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="label">Full Description</label>
+                        <textarea class="input" id="prodFullDesc" rows="4"
+                            placeholder="Detailed product information..."></textarea>
+                    </div>
+                    <div class="modal-footer" style="padding: 0; margin-top: var(--spacing-lg);">
+                        <button type="button" class="btn btn-secondary" id="cancelProductBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Product</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal-overlay" id="orderDetailsModal">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Order Details</h3>
+                <button class="modal-close" id="closeOrderModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="grid grid-2 gap-lg mb-lg">
+                    <div>
+                        <h4 class="mb-xs">Order Info</h4>
+                        <p class="text-sm text-muted">Order ID: <span id="viewOrderId"
+                                class="text-primary font-bold"></span></p>
+                        <p class="text-sm text-muted">Date: <span id="viewOrderDate"></span></p>
+                        <p class="text-sm text-muted">Status: <span id="viewOrderStatus"></span></p>
+                        <p class="text-sm text-muted">Payment: <span id="viewPaymentStatus"></span></p>
+                    </div>
+                    <div>
+                        <h4 class="mb-xs">Customer</h4>
+                        <p class="text-sm text-muted">Name: <span id="viewCustomerName"></span></p>
+                        <p class="text-sm text-muted">Email: <span id="viewCustomerEmail"></span></p>
+                        <p class="text-sm text-muted">Phone: <span id="viewCustomerPhone"></span></p>
+                    </div>
+                </div>
+
+                <div class="mb-lg">
+                    <h4 class="mb-xs">Shipping Address</h4>
+                    <p class="text-sm text-muted" id="viewShippingAddress"></p>
+                </div>
+
+                <div class="mb-lg">
+                    <h4 class="mb-xs">Order Items</h4>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="viewOrderItems">
+                                <!-- Items will be loaded here -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-right font-bold">Subtotal:</td>
+                                    <td id="viewOrderSubtotal"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-right font-bold">Shipping:</td>
+                                    <td id="viewOrderShipping"></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-right font-bold">Total:</td>
+                                    <td id="viewOrderTotal" class="text-primary font-bold text-lg"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="border-top pt-md mt-md">
+                    <h4 class="mb-sm">Update Status</h4>
+                    <div class="flex gap-md">
+                        <select class="input" id="updateStatusSelect" style="max-width: 200px;">
+                            <option value="pending">Pending</option>
+                            <option value="processing">Processing</option>
+                            <option value="shipped">Shipped</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                        <button class="btn btn-primary" id="updateStatusBtn">Update Status</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="text-gradient">ShopHub</h3>
+                    <p>Your one-stop shop for all your needs. Quality products at unbeatable prices.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="products.html">All Products</a></li>
+                        <li><a href="products.html?featured=true">Deals</a></li>
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Best Sellers</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Customer Service</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Shipping Info</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>My Account</h3>
+                    <ul class="footer-links">
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="register.html">Register</a></li>
+                        <li><a href="dashboard.html">My Orders</a></li>
+                        <li><a href="cart.html">Shopping Cart</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 ShopHub. All rights reserved. Built with ❤️ in Nepal</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/admin.js"></script>
+</body>
+
+</html>

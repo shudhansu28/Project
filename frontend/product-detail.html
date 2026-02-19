@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - ShopHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+
+    <style>
+        .product-detail-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-xl);
+            padding: var(--spacing-xl) 0;
+            align-items: start;
+        }
+
+        @media (max-width: 992px) {
+            .product-detail-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .product-gallery {
+            position: sticky;
+            top: calc(80px + var(--spacing-lg));
+        }
+
+        .main-image {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform 0.5s ease;
+        }
+
+        .main-image:hover img {
+            transform: scale(1.1);
+        }
+
+        .thumbnail-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--spacing-sm);
+        }
+
+        .thumb-item {
+            aspect-ratio: 1;
+            border-radius: var(--radius-md);
+            border: 2px solid transparent;
+            overflow: hidden;
+            cursor: pointer;
+            background: var(--bg-card);
+            transition: all var(--transition-fast);
+        }
+
+        .thumb-item.active {
+            border-color: var(--primary);
+        }
+
+        .thumb-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .product-main-info {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .product-category-badge {
+            display: inline-flex;
+            font-size: 0.875rem;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .product-title-large {
+            font-size: 2.5rem;
+            font-family: 'Outfit', sans-serif;
+            line-height: 1.2;
+        }
+
+        .price-display {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .price-original-large {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            font-weight: 400;
+        }
+
+        .discount-tag {
+            background: var(--error);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 700;
+        }
+
+        .purchase-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            margin: var(--spacing-lg) 0;
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.25rem;
+        }
+
+        .qty-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border-radius: var(--radius-sm);
+        }
+
+        .qty-btn:hover {
+            background: var(--bg-secondary);
+        }
+
+        .qty-input {
+            width: 50px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .product-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-md);
+            padding: var(--spacing-lg) 0;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            margin-top: var(--spacing-lg);
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .meta-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .section-tabs {
+            margin-top: var(--spacing-xl);
+        }
+
+        .tab-nav {
+            display: flex;
+            gap: var(--spacing-xl);
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .tab-btn {
+            padding: 1rem 0;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 1.125rem;
+            cursor: pointer;
+            position: relative;
+            transition: all var(--transition-base);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--gradient-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .related-products-section {
+            padding: var(--spacing-xl) 0;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar (standard) -->
+    <nav class="header">
+        <div class="header-main">
+            <div class="container header-container">
+                <a href="index.html" class="logo">ShopHub</a>
+                <div class="search-bar">
+                    <input type="text" placeholder="Search for products...">
+                    <button><i class="fas fa-search"></i></button>
+                </div>
+                <div class="header-actions">
+                    <a href="cart.html" class="icon-btn" title="Cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="badge" id="cartCount">0</span>
+                    </a>
+                    <a href="login.html" class="icon-btn" id="userAccountBtn" title="Account">
+                        <i class="fas fa-user"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb" style="margin-top: 2rem;">
+            <a href="index.html">Home</a>
+            <i class="fas fa-chevron-right separator"></i>
+            <a href="products.html" id="breadcrumbCategory">Products</a>
+            <i class="fas fa-chevron-right separator"></i>
+            <span id="breadcrumbTitle">Product Name</span>
+        </div>
+
+        <div class="product-detail-layout">
+            <!-- Left: Gallery -->
+            <div class="product-gallery">
+                <div class="main-image" id="mainImageContainer">
+                    <img src="https://via.placeholder.com/600x600/1a1a2e/8b5cf6?text=Loading..." id="mainProductImage"
+                        alt="Product">
+                </div>
+                <div class="thumbnail-grid" id="thumbnailGrid">
+                    <!-- Thumbnails will be injected here -->
+                </div>
+            </div>
+
+            <!-- Right: Info -->
+            <div class="product-main-info">
+                <div class="product-category-badge" id="productCategory">Category</div>
+                <h1 class="product-title-large" id="productTitle">Product Name Loading...</h1>
+
+                <div class="product-rating" id="productRatingContainer">
+                    <!-- Stars will be injected here -->
+                </div>
+
+                <div class="price-display">
+                    <span class="price-current" id="currentPrice">NPR 0</span>
+                    <span class="price-original-large" id="originalPrice"></span>
+                    <span class="discount-tag" id="discountPercent" style="display: none;">-0%</span>
+                </div>
+
+                <p class="text-secondary" id="shortDescription" style="font-size: 1.1rem; line-height: 1.6;">
+                    Short description for the product will appear here.
+                </p>
+
+                <div class="purchase-actions">
+                    <div class="quantity-selector">
+                        <button class="qty-btn" id="decreaseQty"><i class="fas fa-minus"></i></button>
+                        <input type="number" class="qty-input" id="quantityInput" value="1" min="1">
+                        <button class="qty-btn" id="increaseQty"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <button class="btn btn-primary" style="flex: 1; padding: 1rem;" id="addToCartBtn">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                    <button class="btn btn-secondary btn-icon" id="wishlistBtn">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+
+                <div class="product-meta-grid">
+                    <div class="meta-item">
+                        <span class="meta-label">Availability</span>
+                        <span class="meta-value" id="stockStatus">Checking Stock...</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">SKU</span>
+                        <span class="meta-value" id="productSku">N/A</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Category</span>
+                        <span class="meta-value" id="categoryName">N/A</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Brand</span>
+                        <span class="meta-value" id="brandName">N/A</span>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="section-tabs">
+                    <div class="tab-nav">
+                        <button class="tab-btn active" data-tab="description">Description</button>
+                        <button class="tab-btn" data-tab="specifications">Specifications</button>
+                        <button class="tab-btn" data-tab="reviews">Reviews</button>
+                    </div>
+                    <div id="descriptionTab" class="tab-content active">
+                        <p id="fullDescription">Loading detailed description...</p>
+                    </div>
+                    <div id="specificationsTab" class="tab-content">
+                        <table class="table" style="width: 100%;" id="specsTable">
+                            <!-- Specs will be injected here -->
+                        </table>
+                    </div>
+                    <div id="reviewsTab" class="tab-content">
+                        <div id="reviewsList">
+                            <p class="text-center py-lg">No reviews yet for this product.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products -->
+        <section class="related-products-section">
+            <h2 class="section-title">Related Products</h2>
+            <div class="grid grid-4" id="relatedProductsGrid">
+                <!-- Related products will be injected here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer (standard) -->
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="text-gradient">ShopHub</h3>
+                    <p>Your one-stop shop for all your needs. Quality products at unbeatable prices.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="products.html">All Products</a></li>
+                        <li><a href="products.html?featured=true">Deals</a></li>
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Best Sellers</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Customer Service</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Shipping Info</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>My Account</h3>
+                    <ul class="footer-links">
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="register.html">Register</a></li>
+                        <li><a href="dashboard.html">My Orders</a></li>
+                        <li><a href="cart.html">Shopping Cart</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 ShopHub. All rights reserved. Built with ❤️ in Nepal</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/product-detail.js"></script>
+</body>
+
+</html>

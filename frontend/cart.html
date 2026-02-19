@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - ShopHub</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/components.css">
+    <link rel="stylesheet" href="assets/css/layout.css">
+
+    <style>
+        .cart-page {
+            padding: var(--spacing-xl) 0;
+            min-height: 60vh;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: var(--spacing-xl);
+            align-items: start;
+        }
+
+        @media (max-width: 968px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cart-items {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 120px 1fr auto;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            transition: all var(--transition-base);
+        }
+
+        .cart-item:hover {
+            border-color: var(--border-light);
+        }
+
+        .cart-item-image {
+            width: 120px;
+            height: 120px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: var(--bg-tertiary);
+        }
+
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item-details {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .cart-item-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .cart-item-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-top: auto;
+        }
+
+        .quantity-btn {
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .quantity-btn:hover:not(:disabled) {
+            background: var(--bg-secondary);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .quantity-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .quantity-value {
+            min-width: 3rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+            align-items: flex-end;
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: var(--error);
+            cursor: pointer;
+            padding: 0.5rem;
+            transition: color var(--transition-fast);
+        }
+
+        .remove-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .cart-summary {
+            position: sticky;
+            top: calc(var(--spacing-lg) + 80px);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: var(--spacing-sm) 0;
+        }
+
+        .summary-row.total {
+            padding-top: var(--spacing-md);
+            border-top: 2px solid var(--border-color);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .coupon-input {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin: var(--spacing-md) 0;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: var(--spacing-2xl);
+        }
+
+        .empty-cart i {
+            font-size: 5rem;
+            color: var(--text-muted);
+            opacity: 0.5;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .payment-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: var(--spacing-md);
+        }
+
+        .payment-card {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            gap: 16px;
+        }
+
+        .payment-card:hover:not(.disabled) {
+            border-color: var(--primary-light);
+            background: rgba(139, 92, 246, 0.02);
+            transform: translateX(4px);
+        }
+
+        .payment-card.selected {
+            border-color: var(--primary);
+            background: rgba(139, 92, 246, 0.05);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.1);
+        }
+
+        .payment-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: var(--bg-tertiary);
+        }
+
+        .payment-logo {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 4px;
+        }
+
+        .payment-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .payment-logo i {
+            font-size: 1.25rem;
+        }
+
+        .payment-info {
+            flex-grow: 1;
+        }
+
+        .payment-info strong {
+            display: block;
+            font-size: 1rem;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .payment-info span {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+
+        .payment-card .check-icon {
+            color: var(--primary);
+            font-size: 1.25rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .payment-card.selected .check-icon {
+            opacity: 1;
+        }
+
+        .badge-status {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-left: auto;
+        }
+
+        .badge-coming {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+        }
+
+        .badge-active {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+        }
+
+        @media (max-width: 768px) {
+            .cart-item {
+                grid-template-columns: 80px 1fr;
+            }
+
+            .cart-item-image {
+                width: 80px;
+                height: 80px;
+            }
+
+            .cart-item-actions {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-top">
+            <div class="container">
+                <p>🎉 Free shipping on orders over NPR 5,000 | Use code: SAVE10 for 10% off</p>
+            </div>
+        </div>
+
+        <div class="header-main">
+            <div class="container header-container">
+                <a href="index.html" class="logo">ShopHub</a>
+
+                <div class="search-bar">
+                    <input type="text" class="search-input" placeholder="Search for products..." id="searchInput">
+                    <button class="search-btn" id="searchBtn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+                <div class="header-actions">
+                    <button class="icon-btn" id="wishlistBtn" title="Wishlist">
+                        <i class="far fa-heart"></i>
+                        <span class="cart-badge" id="wishlistCount">0</span>
+                    </button>
+
+                    <button class="icon-btn" id="cartBtn" title="Shopping Cart">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge" id="cartCount">0</span>
+                    </button>
+
+                    <button class="icon-btn" id="userBtn" title="Account">
+                        <i class="far fa-user"></i>
+                    </button>
+
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <div class="container nav-container">
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="products.html" class="nav-link">All Products</a></li>
+                    <li><a href="products.html?category=electronics" class="nav-link">Electronics</a></li>
+                    <li><a href="products.html?category=fashion" class="nav-link">Fashion</a></li>
+                    <li><a href="products.html?category=home-living" class="nav-link">Home & Living</a></li>
+                    <li><a href="products.html?featured=true" class="nav-link">Deals</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Cart Page -->
+    <section class="cart-page">
+        <div class="container">
+            <div class="breadcrumb mb-md">
+                <a href="index.html">Home</a>
+                <span>/</span>
+                <span>Shopping Cart</span>
+            </div>
+
+            <h1 class="mb-xl">Shopping Cart</h1>
+
+            <div id="cartContent">
+                <!-- Loading state -->
+                <div class="flex-center" style="min-height: 300px;">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>Shipping & Payment</h3>
+                <button class="modal-close" id="closeCheckoutModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="checkoutForm">
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="label">Full Name</label>
+                            <input type="text" class="input" id="shippingName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="label">Phone Number</label>
+                            <input type="tel" class="input" id="shippingPhone" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="label">Address Line 1</label>
+                        <input type="text" class="input" id="shippingAddress" required
+                            placeholder="Street address, P.O. box">
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="label">City</label>
+                            <input type="text" class="input" id="shippingCity" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="label">State / Province</label>
+                            <input type="text" class="input" id="shippingState" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-2">
+                        <div class="form-group">
+                            <label class="label">Postal Code</label>
+                            <input type="text" class="input" id="shippingZip" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="label mb-md">Select Payment Method</label>
+                            <div class="payment-selection" id="paymentSelectionList">
+                                <!-- eSewa -->
+                                <div class="payment-card selected" data-value="esewa">
+                                    <div class="payment-logo">
+                                        <i class="fas fa-wallet" style="color: #60bb46;"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <strong>eSewa</strong>
+                                        <span>Nepali Payment Gateway</span>
+                                    </div>
+                                    <span class="badge-status badge-active">Active</span>
+                                    <i class="fas fa-check-circle check-icon"></i>
+                                </div>
+
+                                <!-- COD -->
+                                <div class="payment-card" data-value="cod">
+                                    <div class="payment-logo">
+                                        <i class="fas fa-truck" style="color: #f59e0b;"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <strong>Cash on Delivery</strong>
+                                        <span>Pay at your doorstep</span>
+                                    </div>
+                                    <span class="badge-status badge-active">Active</span>
+                                    <i class="fas fa-check-circle check-icon"></i>
+                                </div>
+                            </div>
+                            <input type="hidden" id="paymentMethod" value="esewa">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="label">Order Notes (Optional)</label>
+                        <textarea class="input" id="orderNotes" rows="2"></textarea>
+                    </div>
+                    <div class="mt-lg">
+                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;" id="placeOrderBtn">
+                            Confirm Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3 class="text-gradient">ShopHub</h3>
+                    <p>Your one-stop shop for all your needs. Quality products at unbeatable prices.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="products.html">All Products</a></li>
+                        <li><a href="products.html?featured=true">Deals</a></li>
+                        <li><a href="#">New Arrivals</a></li>
+                        <li><a href="#">Best Sellers</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Customer Service</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Shipping Info</a></li>
+                        <li><a href="#">Returns</a></li>
+                        <li><a href="#">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>My Account</h3>
+                    <ul class="footer-links">
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="register.html">Register</a></li>
+                        <li><a href="dashboard.html">My Orders</a></li>
+                        <li><a href="cart.html">Shopping Cart</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 ShopHub. All rights reserved. Built with ❤️ in Nepal</p>
+            </div>
+        </div>
+    </footer>
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/cart.js"></script>
+</body>
+
+</html>
